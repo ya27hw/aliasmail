@@ -1,0 +1,40 @@
+[package]
+name = "simplelogin-contact-mailer"
+version = "0.1.0"
+description = "Send and read email with SimpleLogin aliases"
+authors = ["AliasMail contributors"]
+license = ""
+repository = "https://github.com/ya27hw/aliasmail"
+edition = "2024"
+rust-version = "1.90"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.4", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.12.5", features = [] }
+tauri-plugin-log = "2"
+rusqlite = { version = "0.32", features = ["bundled"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "default-tls"] }
+lettre = { version = "0.11", default-features = false, features = ["smtp-transport", "native-tls", "builder"] }
+imap = "2.4.1"
+native-tls = "0.2"
+mail-parser = "0.9"
+tokio = { version = "1", features = ["full"] }
+fernet = "0.2.2"
+sha2 = "0.10"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+
+# Android has no system TLS library, so native-tls builds OpenSSL from source there.
+[target.'cfg(target_os = "android")'.dependencies]
+native-tls = { version = "0.2", features = ["vendored"] }

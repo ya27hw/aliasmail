@@ -1,0 +1,65 @@
+# AliasMail
+
+Write from a SimpleLogin alias and read replies in one place. An alias is an email address you can give someone while keeping your personal mailbox private.
+
+**[Download AliasMail](https://github.com/ya27hw/aliasmail/releases)** · [First message](#send-your-first-message) · [Privacy](#what-stays-on-your-device) · [Build from source](#build-from-source)
+
+AliasMail is an independent app. It connects directly to SimpleLogin and your email provider. You do not need to run a server or set up an AI account.
+
+## Before you begin
+
+Have these two things handy.
+
+1. **Your SimpleLogin API key.** Sign in to [SimpleLogin](https://app.simplelogin.io/), open **API Keys** and create a key named AliasMail. This lets the app work with your aliases. Keep the key private.
+2. **The mailbox that receives your forwarded email.** Use the address you registered as a mailbox in SimpleLogin. Your email provider may require an app password, a separate password made for this app. Sign-in through a browser and providers that require OAuth alone are unsupported.
+
+## Send your first message
+
+1. Paste your key and choose **Save and check**.
+2. Enter your mailbox address and the password your provider requires. Check the suggested server names. If you see **Review server settings**, get those details from your email provider before typing a password.
+3. Choose **Connect mailbox**. The app checks the connection and loads your aliases. This step sends no email.
+4. Choose **New message**. Enter a contact in **To** and press Enter. The app asks SimpleLogin for a forwarding address for that contact. This can create a contact before you send.
+5. Check **Send as** for the alias the recipient will see. **From** is the mailbox used to send. For a new contact, check that the mailbox is linked to that alias. Write your message and choose **Send**.
+
+**Auto** looks up your last successful alias and mailbox for the first person in **To**. Everyone in the message uses that same sender. Choose either address yourself to switch to manual selection. Check your signature and quoted text for details you want to keep private.
+
+## If you get stuck
+
+- **The key was rejected.** Copy the full key again. On the mailbox or sync screen, choose **Replace API key**. Leave the advanced server address alone unless you run your own SimpleLogin server.
+- **No aliases appear.** Open **Aliases** and sync. You can also choose **Send as → New alias**. Hiding an alias here only changes what the app offers. A sync refreshes that list.
+- **Replies are missing.** In **Accounts**, turn on **Show replies in the Inbox** and test receiving. IMAP reads incoming mail. SMTP sends outgoing mail. Use encrypted connections for both.
+- **Still writing?** Use **Save draft** before you quit. Keep the app open until sending finishes. If delivery is uncertain, check with your provider before trying again.
+
+## What stays on your device
+
+The app saves settings, mail, drafts, aliases and sending history locally. Passwords and API keys are encrypted. The key file lives beside the database, so protect the entire folder and your backups. Cached mail and drafts are readable by anyone who can access those files.
+
+Remote pictures are blocked by default. Loading them may tell a sender that you opened a message. Opening mail can mark it read on your server. Moving or deleting messages can affect other devices.
+
+**Getting help from an AI assistant?** Describe the step and replace addresses with examples. Try “My email provider asks for an app password. What does that mean?” Keep keys, passwords, messages and screenshots of your inbox out of chats and public issues. Auto uses local history. It does not send your messages to an AI service.
+
+## Build from source
+
+Install Node.js 24, Rust stable and the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisites/). OpenSSL development files are required. The desktop workflow shows the platform-specific build settings.
+
+```sh
+cd frontend
+npm ci
+npm test
+npm run build
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+npm run tauri dev
+```
+
+For a clean native profile, set `SCM_DATA_DIR` to an empty directory before launch. A normal launch can access an existing AliasMail profile.
+
+The Python backend supports browser tests. It is separate from the installed app. From the repository root, on macOS or Linux with Python 3.11+ and Chrome installed, run the following.
+
+```sh
+python3 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -e 'backend[dev]'
+(cd backend && .venv/bin/python -m pytest -q)
+(cd frontend && npm run e2e)
+```
+
+The browser tests use local fake services. Two optional checks use private response samples and skip without them. Never commit account data or captured responses.
