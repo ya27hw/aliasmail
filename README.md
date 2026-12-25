@@ -8,6 +8,22 @@ AliasMail is an independent app. It connects directly to SimpleLogin and your em
 
 ![AliasMail showing a new message to Alex, with the alias and sending mailbox selected automatically](docs/images/compose.png)
 
+## Choose your download
+
+| Device | File to download |
+| --- | --- |
+| Mac | [Apple Silicon](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Mac-Apple-Silicon.zip) · [Intel](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Mac-Intel.zip) |
+| Windows | [Most PCs](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Windows-x64.exe) · [ARM PCs](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Windows-arm64.exe) |
+| Android phones and tablets | [Universal APK](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Android-universal.apk) |
+| Linux on most PCs | [Ubuntu or Debian](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Linux-x64.deb) · [RPM](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Linux-x64.rpm) · [AppImage](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Linux-x64.AppImage) |
+| Linux on ARM64 | [Ubuntu or Debian](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Linux-arm64.deb) · [RPM](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Linux-arm64.rpm) · [AppImage](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-Linux-arm64.AppImage) |
+
+On a Mac, check **Apple menu → About This Mac** for your chip. Unzip the download and drag AliasMail to Applications. On Windows, open the installer. The Mac builds are ad hoc signed and have no Apple notarization. The Windows installers have no publisher signature. Your system may show a warning or block launch. Only use downloads you trust.
+
+On Android, open the APK on your device. It is signed for direct installation. On Linux, open the package for your distribution or mark the AppImage as executable and run it.
+
+**iPhone and iPad** have developer builds only. The [unsigned IPA](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-iOS-unsigned.ipa) requires Apple signing and provisioning. The [simulator ZIP](https://github.com/ya27hw/aliasmail/releases/download/v0.1.0/AliasMail-0.1.0-iOS-Simulator-arm64.zip) is for Xcode Simulator on Apple Silicon. There is no App Store or TestFlight installation.
+
 ## Before you begin
 
 Have these two things handy.
@@ -65,3 +81,9 @@ backend/.venv/bin/python -m pip install -e 'backend[dev]'
 ```
 
 The browser tests use local fake services. Two optional checks use private response samples and skip without them. Never commit account data or captured responses.
+
+### Mobile builds
+
+**Android** uses the project in `frontend/src-tauri/gen/android`. Set up the [Android prerequisites](https://v2.tauri.app/start/prerequisites/#android), use rustup’s Cargo and run `npm run tauri android build -- --apk` from `frontend`. The release here uses JDK 17, SDK 37 and NDK 28.2. If the OpenSSL build cannot find the archiver, point `AR` and `RANLIB` at the NDK’s `llvm-ar` and `llvm-ranlib`. Use your own signing key for distribution.
+
+**iPhone and iPad** builds require an Apple Silicon Mac, Xcode and the [iOS prerequisites](https://v2.tauri.app/start/prerequisites/#ios). After `npm ci` in `frontend`, run `scripts/apple-mobile.sh simulator` or `scripts/apple-mobile.sh device` from the repository root. The script initializes Tauri’s Apple project if needed. It prints the output folder. The simulator ZIP runs in Xcode Simulator. The device IPA needs your own Apple signing identity and provisioning profile before installation.

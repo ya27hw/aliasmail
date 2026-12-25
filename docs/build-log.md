@@ -15,3 +15,11 @@ This first public version includes the standalone app, its local test harness an
 Chrome used local fake services. The screen review included phone widths and dark mode. The tests raised a future Rust compatibility warning in imap-proto and a Starlette warning about the test client. Neither affected the results.
 
 The [desktop build workflow](../.github/workflows/desktop.yml) packages native apps. See [releases](https://github.com/ya27hw/aliasmail/releases) for the actual downloads and verification limits. Physical trackpad overscroll, a first-time user study and real provider delivery remain unverified.
+
+## Package verification
+
+- The Apple Silicon Mac app launched with a separate empty profile. The database passed its integrity check. Both the key file and database had owner-only access. Mac packages use ad hoc signatures and have no Apple notarization.
+- `npm run tauri android build -- --apk --target aarch64 armv7 x86_64 i686` produced a universal APK. Signature schemes v2 and v3 verified. The archive passed 16 KiB alignment checks and contains all four native libraries. No Android device was connected.
+- The iOS build script compiles the existing OpenSSL dependency for the selected SDK. Direct Xcode builds worked when the Tauri CLI did not detect the installed simulator SDK. Both the iPhone 17 and iPad A16 simulators showed first-run setup on iOS 26.5. The device IPA targets both device families and is unsigned. Opening external web links on iOS may require copying the address from the confirmation dialog.
+- Windows and Linux packages were built on GitHub. Their file formats were checked. Physical installation and live mailbox behavior were outside these tests.
+- Both macOS archives passed signature checks after extraction, with no Homebrew library paths. The downloaded Apple Silicon binary started with a fresh profile and passed the database integrity check. The Linux DEB and RPM packages contain the matching architecture's executable. AppImage headers and Windows installer formats were checked.

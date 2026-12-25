@@ -38,3 +38,7 @@ chrono = { version = "0.4", features = ["serde"] }
 # Android has no system TLS library, so native-tls builds OpenSSL from source there.
 [target.'cfg(target_os = "android")'.dependencies]
 native-tls = { version = "0.2", features = ["vendored"] }
+
+# Build the existing Fernet OpenSSL dependency for the iOS SDK.
+[target.'cfg(target_os = "ios")'.dependencies]
+openssl = { version = "=0.10.81", features = ["vendored"] }
