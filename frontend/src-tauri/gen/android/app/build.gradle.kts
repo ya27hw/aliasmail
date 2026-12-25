@@ -17,9 +17,15 @@ val tauriProperties = Properties().apply {
 android {
     compileSdk = 37
     namespace = "com.simplelogin.contactmailer"
+    val foldBuild = providers.gradleProperty("aliasMailFold").orNull == "true"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
         applicationId = "com.simplelogin.contactmailer"
+        if (foldBuild) {
+            applicationIdSuffix = ".fold"
+            versionNameSuffix = "-fold"
+        }
+        manifestPlaceholders["appLabel"] = if (foldBuild) "AliasMail Fold" else "@string/app_name"
         minSdk = 24
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()

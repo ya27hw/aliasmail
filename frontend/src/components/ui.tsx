@@ -1,3 +1,4 @@
+import { useAndroidBack } from "../app/useAndroidBack";
 import {
   createContext,
   useCallback,
@@ -417,6 +418,7 @@ export function Dialog({
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  useAndroidBack("dialog", open, onClose);
   const closeRef = useRef(onClose);
   useEffect(() => {
     closeRef.current = onClose;
@@ -613,6 +615,7 @@ export function Listbox<T extends string | number>({
     setOpen(false);
     if (returnFocus) triggerRef.current?.focus();
   };
+  useAndroidBack("menu", open, () => close(true));
   const choose = (next: T) => {
     onChange(next);
     close(true);

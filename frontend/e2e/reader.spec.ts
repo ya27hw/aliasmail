@@ -27,7 +27,17 @@ async function mailbox(page: Page, desktop = true) {
   const accounts = [{ id: 1, email: "me@example.org", is_default: true, imap: { enabled: true }, smtp: { tls: "ssl" } }];
   if (desktop) {
     await page.addInitScript(({ rows, settings, accounts, tiny }) => {
-      Object.assign(window, { __TAURI_INTERNALS__: { invoke: async (cmd: string, args: { id: number; url: string }) => {
+      let channel = 0;
+      const back = new Map<number, { onmessage: () => void }>();
+      Object.assign(window, {
+        androidBack: () => {
+          if (back.size !== 1) throw new Error("Expected a single Android Back handler");
+          back.forEach(handler => handler.onmessage());
+        },
+        __TAURI_INTERNALS__: { transformCallback: () => ++channel,
+          invoke: async (cmd: string, args: { id: number; url: string; handler: { id: number; onmessage: () => void }; channelId: number }) => {
+        if (cmd === "plugin:app|register_listener") return void back.set(args.handler.id, args.handler);
+        if (cmd === "plugin:app|remove_listener") return void back.delete(args.channelId);
         if (cmd === "get_settings") return settings;
         if (cmd === "get_accounts") return accounts;
         if (cmd === "get_aliases") return [{ sl_alias_id: 7, email: "work@example.org", enabled: true }];
@@ -217,4 +227,85 @@ test("a browser launch failure leaves the address available and the inbox usable
   await page.getByRole("button", { name: "Cancel" }).click();
   await page.getByText("Plain letter", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Plain letter" })).toBeVisible();
+});
+
+test.describe("Fold continuity", () => {
+  // Logical widths at 420 dpi. Allow for the system bars and keyboard.
+  const cover = { width: 412, height: 884 };
+  const inner = { width: 750, height: 760 };
+  test.use({ hasTouch: true, isMobile: true, userAgent: "Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 Chrome/147 Mobile Safari/537.36", viewport: cover });
+  const back = (page: Page) => page.evaluate(() => (window as Window & { androidBack: () => void }).androidBack());
+  const capture = async (page: Page, name: string) => {
+    if (process.env.READER_OUT) await page.screenshot({ path: process.env.READER_OUT + "/fold-" + name + ".png" });
+  };
+
+  test("first-run setup fits both screens and keeps the key field on resize", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.assign(window, { __TAURI_INTERNALS__: { invoke: async (cmd: string) =>
+        cmd === "get_settings" ? { sl_api_key_set: false } : [] } });
+    });
+    await page.goto("/");
+    const key = page.getByLabel("SimpleLogin API key");
+    await key.fill("example-only");
+    for (const size of [cover, inner, { width: 320, height: 430 }]) {
+      await page.setViewportSize(size);
+      await expect(key).toHaveValue("example-only");
+      await expect(key).toHaveAttribute("type", "password");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      const save = page.getByRole("button", { name: "Save and check" });
+      await save.scrollIntoViewIfNeeded();
+      await expect(save).toBeInViewport();
+      await capture(page, "setup-" + size.width);
+    }
+  });
+
+  test("retains the selected message and list across folding and split screen", async ({ page }) => {
+    const images = await mailbox(page);
+    const list = page.getByRole("region", { name: "Messages" });
+    const reader = page.getByRole("region", { name: "Reading pane" });
+    for (const size of [cover, inner, { width: 640, height: 620 }, { width: 832, height: 680 }, { width: 320, height: 540 }]) {
+      await page.setViewportSize(size);
+      await expect(reader.getByRole("heading", { name: "December issue" })).toBeVisible();
+      await expect(list).toBeVisible({ visible: size.width >= 640 });
+      await expect(page.getByRole("button", { name: "Back to Inbox" })).toBeVisible({ visible: size.width < 640 });
+      expect(await reader.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      if (size.width >= 640) {
+        await expect(list.locator('[aria-current="true"]')).toContainText("December issue");
+        expect(await reader.evaluate(el => el.clientWidth)).toBeGreaterThanOrEqual(340);
+      }
+      await capture(page, String(size.width));
+    }
+    await back(page);
+    await expect(list).toBeVisible();
+    await expect(reader).toBeHidden();
+    await page.getByRole("button", { name: "Open navigation" }).tap();
+    await expect(page.getByRole("dialog", { name: "Navigation" })).toBeVisible();
+    await back(page);
+    await expect(page.getByRole("dialog")).toBeHidden();
+    expect(images).toEqual([]);
+  });
+
+  test("keeps an unsent draft across keyboard resize, unfolding and Back", async ({ page }) => {
+    await mailbox(page);
+    await page.getByRole("button", { name: "New message" }).tap();
+    const compose = page.getByRole("region", { name: "New message" });
+    const body = compose.getByRole("textbox", { name: "Message", exact: true });
+    await compose.getByPlaceholder("Subject").fill("Site visit");
+    await body.fill("Please keep this text.");
+    for (const size of [cover, inner, { width: 832, height: 345 }, { width: 360, height: 360 }, cover]) {
+      await page.setViewportSize(size);
+      await expect(body).toHaveText("Please keep this text.");
+      await expect(body).toBeInViewport();
+      await expect(compose.getByPlaceholder("Subject")).toHaveValue("Site visit");
+      await expect(compose.getByRole("button", { name: "Save draft" })).toBeInViewport();
+      await expect(compose.getByRole("button", { name: "Send", exact: true })).toBeInViewport();
+      expect(await compose.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      await capture(page, "compose-" + size.width);
+    }
+    await back(page);
+    await expect(page.getByRole("dialog", { name: "Leave this message?" })).toBeVisible();
+    await back(page);
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(body).toHaveText("Please keep this text.");
+  });
 });

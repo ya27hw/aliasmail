@@ -20,7 +20,7 @@ export function SearchBox({ route }: { route: string }) {
         type="search"
         aria-label="Search mail"
         title={inline ? "Search the loaded messages in this list" : "Press Enter to search the Inbox"}
-        placeholder={inline ? "Search loaded mail" : "Search inbox ↵"}
+        placeholder={inline ? "Search mail" : "Search inbox"}
         leadingIcon={Search}
         value={value}
         onChange={(event) => update(event.target.value)}

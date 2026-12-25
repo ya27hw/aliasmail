@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 
-// Two panes. From 768 px both show side by side. Below it, one of them shows: the reading pane once a row is chosen.
+// Two panes. From 640 px both show side by side. Below it, one of them shows: the reading pane once a row is chosen.
 // With the reading pane turned off in the settings, one of them shows at every width.
 export function MailLayout({
   header,
@@ -33,7 +33,7 @@ export function MailLayout({
     <div className="flex min-h-0 flex-1">
       <div
         style={{ "--list-width": `${width}px` } as CSSProperties}
-        className={`${showReading ? (sideBySide ? "hidden md:flex" : "hidden") : "flex"} min-h-0 w-full flex-col overflow-y-auto bg-surface ${sideBySide ? "md:w-[min(var(--list-width),55%)] md:shrink-0" : ""}`}
+        className={`${showReading ? (sideBySide ? "hidden sm:flex" : "hidden") : "flex"} min-h-0 w-full flex-col overflow-y-auto bg-surface ${sideBySide ? "sm:w-[min(var(--list-width),max(288px,calc(100%_-_344px)),55%)] sm:shrink-0" : ""}`}
       >
         {header}
         <section aria-label={listLabel} className="flex min-h-32 flex-1 flex-col overflow-x-hidden overflow-y-auto">
@@ -50,7 +50,7 @@ export function MailLayout({
           aria-valuenow={width}
           tabIndex={0}
           title="Drag or use arrow keys to resize. Double-click to reset."
-          className="relative z-10 -mx-1 hidden w-[9px] shrink-0 cursor-col-resize touch-none items-center justify-center md:flex before:h-full before:w-px before:bg-line hover:before:w-0.5 hover:before:bg-accent focus-visible:before:bg-accent"
+          className="relative z-10 -mx-1 hidden w-[9px] pointer-coarse:-mx-3 pointer-coarse:w-[25px] shrink-0 cursor-col-resize touch-none items-center justify-center sm:flex before:h-full before:w-px before:bg-line hover:before:w-0.5 hover:before:bg-accent focus-visible:before:bg-accent"
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.preventDefault();
@@ -59,7 +59,7 @@ export function MailLayout({
           onPointerMove={(e) => {
             if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
             const parent = e.currentTarget.parentElement!;
-            resize(Math.min(e.clientX - parent.getBoundingClientRect().left, parent.clientWidth * 0.55));
+            resize(Math.min(e.clientX - parent.getBoundingClientRect().left, parent.clientWidth * 0.55, parent.clientWidth - 344));
           }}
           onDoubleClick={() => resize(336)}
           onKeyDown={(e) => {
@@ -69,7 +69,7 @@ export function MailLayout({
           }}
         />
       ) : null}
-      <div className={`${showReading ? "flex" : sideBySide ? "hidden md:flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col bg-surface`}>
+      <div className={`${showReading ? "flex" : sideBySide ? "hidden sm:flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col bg-surface`}>
         <section aria-label="Reading pane" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
           {reading}
         </section>

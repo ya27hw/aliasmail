@@ -226,3 +226,40 @@
 [data-settings-section] [role=listbox] { overscroll-behavior: contain; }
 [data-settings-section] [role=listbox]:focus-visible { outline-offset: -2px; }
 .compose-identity > div:has(> button[aria-pressed]) { padding: .125rem .375rem .25rem; }
+
+/* Keep the touch layout when the inner display crosses the tablet breakpoint. */
+@media (pointer: coarse) {
+  .mail-header :is(kbd, button[aria-label="Keyboard shortcuts"]),
+  .compose-shortcut { display: none; }
+  .mail-header :is(button, input), .reading-toolbar button, .compose-footer button,
+  [data-compose-window] > header button, .nav-item, [aria-label="Inbox views"] > *,
+  .compose-identity button, .compose-identity [role=option] { min-height: 44px; }
+  .mail-header button, .reading-toolbar button, [data-compose-window] > header button { min-width: 44px; }
+  .reading-toolbar { container-type: inline-size; padding-inline: .5rem; gap: .25rem; }
+  .reading-toolbar button { padding-inline: .5rem; }
+  @container (width < 24rem) {
+    .reading-toolbar button[aria-label="Forward"] span { display: none; }
+  }
+  .compose-footer { max-height: 40dvh; overflow-y: auto; }
+  .compose-footer [role=status]:empty { display: none; }
+  .compose-footer [role=status] { overflow-wrap: anywhere; }
+  .compose-footer button, .compose-footer button:first-child { padding-inline: .75rem; }
+  [data-compose-window][data-minimised="false"] {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  [data-compose-window] button[aria-label="Expand"] { display: none; }
+  .compose-format summary { min-height: 44px; }
+}
+@media (max-width: 30rem) {
+  .mail-header { gap: .25rem; padding-inline: .5rem; }
+  .mail-header > div:has(h1) { position: absolute; }
+  .compose-footer { padding-inline: .5rem; }
+}
+@media (pointer: coarse) and (max-height: 32rem) {
+  [data-compose-window] > header { height: 44px; }
+  .compose-footer { padding-block: .25rem; }
+  .compose-identity { margin-inline: .5rem; }
+}

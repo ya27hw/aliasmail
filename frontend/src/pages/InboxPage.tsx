@@ -1,3 +1,4 @@
+import { useAndroidBack } from "../app/useAndroidBack";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Archive, Ellipsis, Forward, FolderInput, Inbox, Mail, RefreshCw, Reply, ReplyAll, Search, ShieldAlert, Star, Trash2 } from "lucide-react";
@@ -35,7 +36,7 @@ function initialsOf(text: string): string {
 
 // On a phone the reading pane replaces the list. Checked when a row is chosen.
 function isPhone(): boolean {
-  return typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767px)").matches;
+  return typeof window.matchMedia === "function" && window.matchMedia("(width < 40rem)").matches;
 }
 
 // The views of the Inbox list in the desktop app. The browser shows every message, as before.
@@ -77,6 +78,12 @@ export function InboxPage() {
   const returnFocusTo = useRef<number | null>(null);
   const focusBackOnLoad = useRef(false);
 
+  const backToList = () => {
+    returnFocusTo.current = selected;
+    setSelected(null);
+  };
+  useAndroidBack("reader", selected !== null, backToList);
+
   // The folders that have mail in the list. A folder that is no longer checked drops out of the choice, and the list
   // shows every folder again.
   const folderNames = [...new Set((inbox.data ?? []).map((row) => row.folder))];
@@ -107,7 +114,7 @@ export function InboxPage() {
   // Choosing a message opens it. On a phone, focus moves to Back once the message loads.
   const choose = (id: number) => {
     autoRead.current = null;
-    focusBackOnLoad.current = isPhone();
+    focusBackOnLoad.current = !preferences.reading_pane || isPhone();
     setSelected(id);
   };
 
@@ -328,7 +335,7 @@ export function InboxPage() {
           <select
             aria-label="Category"
             value={CATEGORIES.some((category) => category.value === view) ? view : ""}
-            className="ml-auto max-w-28 min-w-0 rounded-md bg-surface px-1 py-1.5 text-small text-fg-muted max-md:min-h-11"
+            className="ml-auto w-24 min-w-0 rounded-md bg-surface px-1 py-1.5 text-small text-fg-muted max-md:min-h-11"
             onChange={(event) => setView((event.target.value || "all") as InboxView)}
           >
             <option value="">Category</option>
@@ -453,6 +460,9 @@ export function InboxPage() {
     <>
       {selected === null ? <EmptyState icon={Mail} title="Choose a message to read it." /> : null}
       {selected !== null && message.isPending ? <LoadingRows variant="block" label="Loading message…" /> : null}
+      {selected !== null && !message.data ? (
+        <ReadingToolbar backLabel="Back to Inbox" alwaysBack={!preferences.reading_pane} onBack={backToList} />
+      ) : null}
       {message.isError ? (
         <ErrorState title="Couldn't open this message." detail={message.error.message} onRetry={() => void message.refetch()} />
       ) : null}
@@ -462,10 +472,7 @@ export function InboxPage() {
             backLabel="Back to Inbox"
             backId="inbox-back"
             alwaysBack={!preferences.reading_pane}
-            onBack={() => {
-              returnFocusTo.current = selected;
-              setSelected(null);
-            }}
+            onBack={backToList}
           >
             <Button
               id="reply-message"

@@ -11,7 +11,7 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:8041",
     ...devices["Desktop Chrome"],
-    channel: "chrome",
+    ...(process.env.CHROMIUM_PATH ? { launchOptions: { executablePath: process.env.CHROMIUM_PATH } } : { channel: "chrome" }),
     viewport: { width: 1280, height: 800 },
   },
   webServer: {

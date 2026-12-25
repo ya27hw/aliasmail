@@ -110,6 +110,10 @@ export function RecipientField({
       ) : null}
       <input
         id={inputId}
+        inputMode="email"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         ref={inputRef}
         autoFocus={autoFocus}
         value={draft}

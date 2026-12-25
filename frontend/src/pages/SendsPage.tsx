@@ -1,3 +1,4 @@
+import { useAndroidBack } from "../app/useAndroidBack";
 import { useState } from "react";
 import { CircleCheck, Copy, Pencil, Search, Send as SendIcon, ShieldAlert, Trash2 } from "lucide-react";
 import { useCompose, type ComposePrefill } from "../app/compose";
@@ -50,6 +51,7 @@ export function SendsPage({ mode }: { mode: "sent" | "not-sent" }) {
   const modeRows = (sends.data ?? []).filter(wanted).filter((send) => !discarded.includes(send.id));
   const rows = modeRows.filter((send) => matches(query, send.subject, send.from_address, ...send.recipients.map((r) => r.email)));
   const chosen = rows.find((send) => send.id === selected) ?? null;
+  useAndroidBack("reader", chosen !== null, () => setSelected(null));
   const loading = mode === "sent" ? "Loading sent mail…" : "Loading failed sends…";
   const title = mode === "sent" ? "Sent" : "Not sent";
 
@@ -128,7 +130,7 @@ export function SendsPage({ mode }: { mode: "sent" | "not-sent" }) {
               </>
             )}
           </ReadingToolbar>
-          <article className="mx-auto grid w-full max-w-[760px] gap-4 px-4 py-5 sm:px-6">
+          <article className="mx-auto grid w-full min-w-0 grid-cols-1 [overflow-wrap:anywhere] max-w-[760px] gap-4 px-4 py-5 sm:px-6">
             <h3 className="text-xl font-semibold text-fg">{chosen.subject || "(no subject)"}</h3>
             {chosen.status === "partial" ? (
               <Banner tone="warning">Partly sent. Some recipients may already have received this message. Reusing it for everyone may send duplicates; review the recipients below.</Banner>

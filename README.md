@@ -87,3 +87,25 @@ The browser tests use local fake services. Two optional checks use private respo
 **Android** uses the project in `frontend/src-tauri/gen/android`. Set up the [Android prerequisites](https://v2.tauri.app/start/prerequisites/#android), use rustup’s Cargo and run `npm run tauri android build -- --apk` from `frontend`. The release here uses JDK 17, SDK 37 and NDK 28.2. If the OpenSSL build cannot find the archiver, point `AR` and `RANLIB` at the NDK’s `llvm-ar` and `llvm-ranlib`. Use your own signing key for distribution.
 
 **iPhone and iPad** builds require an Apple Silicon Mac, Xcode and the [iOS prerequisites](https://v2.tauri.app/start/prerequisites/#ios). After `npm ci` in `frontend`, run `scripts/apple-mobile.sh simulator` or `scripts/apple-mobile.sh device` from the repository root. The script initializes Tauri’s Apple project if needed. It prints the output folder. The simulator ZIP runs in Xcode Simulator. The device IPA needs your own Apple signing identity and provisioning profile before installation.
+
+### Galaxy Z Fold installation
+
+**AliasMail Fold** is an optional ARM64 build with its own Android package, `com.simplelogin.contactmailer.fold`. It can coexist with the universal APK. It starts with an empty profile. Enter the API key and mailbox details on the phone. The public APK cannot update this package.
+
+With the reading pane enabled, the cover screen shows one view at a time. From 640 CSS pixels, the list and message appear together. Drag the divider to adjust the list. Android Back dismisses the open menu, dialog, drawer, composer or message before returning to normal navigation. Save a draft before leaving the app. Resizing retains the open editor while the app is running, but Android can stop a background process.
+
+For a Linux x86-64 build, install the Android prerequisites above, including Android SDK platform 37.0, Build Tools 37.0.0 and NDK 28.2.13676358. Set `JAVA_HOME` for Gradle. From the repository root run
+
+```sh
+rustup target add aarch64-linux-android
+(cd frontend && npm ci)
+scripts/android-fold.sh
+```
+
+To sign, point `FOLD_SIGNING_DIR` at a private directory outside the checkout with a PKCS12 keystore named `release.p12`, key alias `fold`, and a file named `password` holding the store password. Restrict access to the owner and keep the signing material for upgrades. Then run
+
+```sh
+scripts/sign-fold.sh AliasMail-Fold7-arm64.apk
+```
+
+The signer checks the application ID, ARM64 ABI, alignment and APK signature. Install the signed APK on the phone. To run the adaptive layout tests with the local test harness described above, use `npm run e2e -- --grep "Fold continuity"` from `frontend`. Set `CHROMIUM_PATH` to a local Chromium executable if Google Chrome is unavailable.

@@ -1,3 +1,4 @@
+import { useAndroidBack } from "../app/useAndroidBack";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/react";
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -105,6 +106,21 @@ export function ComposeWindow({ prefill, onClose }: { prefill: ComposePrefill; o
   useEffect(() => {
     aliasRef.current = aliasId;
   }, [aliasId]);
+
+  // Android resizes the WebView for the keyboard and when changing displays.
+  // Reveal the active field without stealing focus or resetting the selection.
+  useEffect(() => {
+    const reveal = () => {
+      const active = document.activeElement;
+      if (!active || !sectionRef.current?.contains(active)) return;
+      if (active.matches("input, textarea, [contenteditable=true]")) {
+        active.scrollIntoView({ block: "nearest" });
+        if (editorRef.current?.isFocused) editorRef.current.commands.scrollIntoView();
+      }
+    };
+    window.addEventListener("resize", reveal);
+    return () => window.removeEventListener("resize", reveal);
+  }, []);
 
   // On open, the To field takes focus when there is no recipient yet. Otherwise the message does, once the editor is ready.
   useEffect(() => {
@@ -488,6 +504,8 @@ export function ComposeWindow({ prefill, onClose }: { prefill: ComposePrefill; o
     setLeaving(true);
   };
 
+  useAndroidBack("compose", !minimised, requestClose);
+
   // Throws the message away: the saved draft, if there is one, goes too.
   const discard = async () => {
     if (savingRef.current || sending) return;
@@ -591,6 +609,7 @@ export function ComposeWindow({ prefill, onClose }: { prefill: ComposePrefill; o
     <section
       ref={sectionRef}
       data-compose-window=""
+      data-minimised={minimised}
       aria-label="New message"
       className={`fixed z-30 flex flex-col rounded-[22px] bg-surface-raised shadow-e3 ${placement}`}
     >
@@ -771,13 +790,13 @@ export function ComposeWindow({ prefill, onClose }: { prefill: ComposePrefill; o
                   Save draft
                 </Button>
               ) : null}
-              <Button variant="ghost" icon={Trash2} disabled={saving || sending} onClick={() => setLeaving(true)}>
-                Discard
+              <Button variant="ghost" icon={Trash2} aria-label="Discard" title="Discard" disabled={saving || sending} onClick={() => setLeaving(true)}>
+                <span className="max-[400px]:sr-only">Discard</span>
               </Button>
               <span role="status" aria-live="polite" className="text-small text-fg-muted">
                 {draftNote}
               </span>
-              {preferences.shortcuts ? <span className="ml-auto text-xs text-fg-muted max-md:hidden">⌘ / Ctrl + Enter</span> : null}
+              {preferences.shortcuts ? <span className="compose-shortcut ml-auto text-xs text-fg-muted max-md:hidden">⌘ / Ctrl + Enter</span> : null}
             </div>
           </div>
       </div>

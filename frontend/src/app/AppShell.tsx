@@ -1,3 +1,4 @@
+import { useAndroidBack } from "../app/useAndroidBack";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isTauri } from "../api/client";
 import { StorageFoot } from "../components/StorageFoot";
@@ -75,6 +76,8 @@ export function AppShell({ route, children }: { route: string; children: ReactNo
     setNavOpen(false);
     document.getElementById("open-navigation")?.focus();
   };
+
+  useAndroidBack("drawer", navOpen, closeNav);
 
   // A drawer opened on a narrow window closes once the window is wide enough to show the sidebar again.
   useEffect(() => {
@@ -240,7 +243,7 @@ export function AppShell({ route, children }: { route: string; children: ReactNo
       >
         Skip to content
       </a>
-      <header className="flex h-14 shrink-0 items-center gap-2 bg-canvas px-3 md:gap-3 md:px-4 lg:px-3">
+      <header className="mail-header flex h-14 shrink-0 items-center gap-2 bg-canvas px-3 md:gap-3 md:px-4 lg:px-3">
         <IconButton
           id="open-navigation"
           label="Open navigation"
