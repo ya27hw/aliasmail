@@ -1,3 +1,4 @@
+import { ImportAccounts } from "../components/AccountTransfer";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, ChevronRight, Mail } from "lucide-react";
@@ -20,6 +21,7 @@ export function SetupWizard({ onDone }: { onDone: () => void }) {
   const accounts = useAccountsQuery();
   const queryClient = useQueryClient();
   const [step, setStep] = useState<Step | null>(null);
+  const [importing, setImporting] = useState(false);
   const [keyText, setKeyText] = useState("");
   const [baseUrl, setBaseUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -59,6 +61,8 @@ export function SetupWizard({ onDone }: { onDone: () => void }) {
       void finish();
     }
   }, [readyToFinish]);
+
+  if (importing) return <ImportAccounts onCancel={() => setImporting(false)} />;
 
   if (!settingsData || !accountsData) {
     return (
@@ -141,6 +145,9 @@ export function SetupWizard({ onDone }: { onDone: () => void }) {
           <p className="text-small text-fg-muted">Step {stepNumber} of 3</p>
         </div>
 
+        {isTauri() && current === "key" && !settingsData.sl_api_key_set && !accountsData.length && (
+          <Button disabled={busy} onClick={() => setImporting(true)}>Import from desktop</Button>
+        )}
         <ol aria-label="Setup steps" className="grid grid-cols-3 gap-2 rounded-2xl bg-surface-muted px-3 py-2">
           {STEPS.map((item, index) => {
             const isCurrent = index === stepNumber - 1;
@@ -185,7 +192,7 @@ export function SetupWizard({ onDone }: { onDone: () => void }) {
             </details>
             <Field label="SimpleLogin API key">
               <Input
-                autoFocus
+                autoFocus={!isTauri()}
                 placeholder="Paste your API key"
                 type="password"
                 autoComplete="off"

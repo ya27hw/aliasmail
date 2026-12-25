@@ -1,6 +1,6 @@
 [package]
 name = "simplelogin-contact-mailer"
-version = "0.1.0"
+version = "0.1.1"
 description = "Send and read email with SimpleLogin aliases"
 authors = ["AliasMail contributors"]
 license = ""

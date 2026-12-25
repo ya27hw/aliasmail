@@ -1,3 +1,4 @@
+import { ExportAccounts } from "../components/AccountTransfer";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { Database, Inbox, Keyboard, PenLine, Palette, Search, ShieldCheck, SquarePen, type LucideIcon } from "lucide-react";
@@ -789,14 +790,14 @@ export function SettingsPage() {
           id: "copy",
           label: "Copy settings",
           keywords: "export backup save text json",
-          hint: "Copies every setting as text. Paste it back later, or on another install.",
+          hint: "Copies preferences only. Account logins and passwords stay on this device.",
           control: () => <Button onClick={() => void copySettings()}>Copy</Button>,
         },
         {
           id: "paste",
           label: "Paste settings",
           keywords: "import restore load text json",
-          hint: "Replaces every setting with the values in the text you paste.",
+          hint: "Replaces your preferences with the values in the text you paste.",
           control: () => <Button onClick={() => setPasting(true)}>Paste…</Button>,
         },
         {
@@ -814,6 +815,15 @@ export function SettingsPage() {
     },
   ];
 
+  if (isTauri() && !/Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    sections.find(section => section.id === "data")?.rows.unshift({
+      id: "transfer",
+      label: "Move accounts to a phone",
+      keywords: "transfer export encrypted SimpleLogin Android credentials",
+      hint: "Set up a new device with your SimpleLogin key and mailbox logins.",
+      control: () => <ExportAccounts />,
+    });
+  }
   const needle = query.trim();
   // A section whose title matches shows all its rows. Otherwise only the rows that match show.
   const visible = sections
