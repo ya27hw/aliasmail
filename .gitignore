@@ -26,3 +26,6 @@ frontend/dist/
 .venv
 .kotlin/
 /frontend/src-tauri/gen/apple/
+
+# Encrypted account transfers
+*.aliasmail

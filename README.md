@@ -90,7 +90,7 @@ The browser tests use local fake services. Two optional checks use private respo
 
 ### Galaxy Z Fold installation
 
-**AliasMail Fold** is an optional ARM64 build with its own Android package, `com.simplelogin.contactmailer.fold`. It can coexist with the universal APK. It starts with an empty profile. Enter the API key and mailbox details on the phone. The public APK cannot update this package.
+**AliasMail Fold** is an optional ARM64 build with its own Android package, `com.simplelogin.contactmailer.fold`. It can coexist with the universal APK. It starts with an empty profile. Use **Import from desktop** or enter the API key and mailbox details on the phone. The public APK cannot update this package.
 
 With the reading pane enabled, the cover screen shows one view at a time. From 640 CSS pixels, the list and message appear together. Drag the divider to adjust the list. Android Back dismisses the open menu, dialog, drawer, composer or message before returning to normal navigation. Save a draft before leaving the app. Resizing retains the open editor while the app is running, but Android can stop a background process.
 
@@ -109,3 +109,17 @@ scripts/sign-fold.sh AliasMail-Fold7-arm64.apk
 ```
 
 The signer checks the application ID, ARM64 ABI, alignment and APK signature. Install the signed APK on the phone. To run the adaptive layout tests with the local test harness described above, use `npm run e2e -- --grep "Fold continuity"` from `frontend`. Set `CHROMIUM_PATH` to a local Chromium executable if Google Chrome is unavailable.
+
+### Transfer accounts from desktop to Android
+
+Use version 0.1.1 or newer on both devices. The phone must have an empty AliasMail profile. Keep your computer and phone with you during the transfer.
+
+1. On the phone’s first setup screen choose **Import from desktop**. Leave the screen open. The code works for one successful import and expires after 15 minutes.
+2. On your computer open **Settings → Data → Transfer to phone**. Enter the nine groups from your own phone and choose **Save encrypted file**. Treat the code like a password. Anyone with both the file and the code could recover your credentials, even after the app stops accepting the file.
+3. Move the new `.aliasmail` file from Downloads to your phone using a trusted local transfer method. Keep the code separate.
+4. On the phone tap **Choose transfer file**, select the file in Downloads, then tap **Import accounts**. Wait for **Transfer complete**. Delete both file copies.
+5. **Open inbox** refreshes aliases and may check for mail. The transfer verifies local storage only. Use Accounts to test your provider connections if necessary.
+
+The transfer includes the SimpleLogin server and key, sender identities, default mailbox, SMTP and IMAP settings, their saved passwords and selected folders. Each phone stores credentials under its own local key. Mail, draft contents, address history, aliases cached on the desktop and display preferences stay out of the file. **Copy settings** still handles preferences separately.
+
+If a code expires, go back to setup and generate a new code and file. A cancelled or restarted session cannot use the old file. If the desktop reports a missing password, check the saved accounts and encrypted connection settings. An existing phone profile cannot be merged or overwritten by import.
