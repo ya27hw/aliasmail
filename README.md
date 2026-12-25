@@ -6,11 +6,13 @@ Write from a SimpleLogin alias and read replies in one place. An alias is an ema
 
 AliasMail is an independent app. It connects directly to SimpleLogin and your email provider. You do not need to run a server or set up an AI account.
 
+![AliasMail showing a new message to Alex, with the alias and sending mailbox selected automatically](docs/images/compose.png)
+
 ## Before you begin
 
 Have these two things handy.
 
-1. **Your SimpleLogin API key.** Sign in to [SimpleLogin](https://app.simplelogin.io/), open **API Keys** and create a key named AliasMail. This lets the app work with your aliases. Keep the key private.
+1. **Your SimpleLogin API key.** Open [API Keys in SimpleLogin](https://app.simplelogin.io/dashboard/api_key), sign in and create a key named AliasMail. This lets the app work with your aliases. Keep the key private.
 2. **The mailbox that receives your forwarded email.** Use the address you registered as a mailbox in SimpleLogin. Your email provider may require an app password, a separate password made for this app. Sign-in through a browser and providers that require OAuth alone are unsupported.
 
 ## Send your first message
