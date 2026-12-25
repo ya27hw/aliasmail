@@ -1,0 +1,63 @@
+name: Mail and interface checks
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - '.github/workflows/checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare local fake servers
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/python -m pip install -e 'backend[dev]'
+          cd backend
+          .venv/bin/python -m pytest -q
+      - run: python docs/design/contrast_check.py
+      - name: Check interface and browser flows
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm test -- --maxWorkers=2
+          npm run e2e
+          REVIEW_OUT="$RUNNER_TEMP/screens" npx playwright test -c playwright.review.config.ts
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev
+      - name: Check native mail engine with fake services
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          cargo test --locked --manifest-path src-tauri/Cargo.toml
