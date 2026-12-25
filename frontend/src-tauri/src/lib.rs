@@ -1,3 +1,4 @@
+pub mod transfer;
 mod inline_images;
 mod mail_link;
 pub mod crypto;
@@ -18,6 +19,7 @@ use tauri::Manager;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(transfer::Receiver::default())
         .setup(|app| {
             // The database and the key that seals secrets live in the app's own data folder.
             // SCM_DATA_DIR and SCM_MASTER_KEY only override them, for development and tests.
@@ -37,6 +39,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             mail_link::open_mail_link,
+            transfer::begin_transfer,
+            transfer::cancel_transfer,
+            transfer::export_transfer,
+            transfer::import_transfer,
             commands::get_session,
             commands::get_settings,
             commands::save_settings,
